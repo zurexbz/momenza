@@ -12,16 +12,18 @@ export type Stage =
 export type LayoutChoice = "strip" | "grid";
 export type FilterChoice = "normal" | "warm" | "mono" | "contrast";
 export type PuzzleMode = "relaxed" | "standard" | "challenge";
+export type PuzzleSize = 3 | 4 | 5;
 
 export type ProjectSettings = {
   layout: LayoutChoice;
   filter: FilterChoice;
   puzzleMode: PuzzleMode;
+  puzzleSize: PuzzleSize;
   highContrast: boolean;
 };
 
 export type PuzzleResult = {
-  size: 2 | 3 | 4;
+  size: PuzzleSize;
   seconds: number;
   incorrectMoves: number;
   hints: number;

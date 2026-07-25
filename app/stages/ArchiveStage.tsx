@@ -1,19 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { HighlightedHeading } from "../components/HighlightedHeading";
 import { NeoButton } from "../components/NeoButton";
 import { deleteProject, eraseAllLocalData, listProjects } from "../lib/storage";
 import type { MemoryProject } from "../types";
 
 export function ArchiveStage({ onNew, onOpen }: { onNew: () => void; onOpen: (project: MemoryProject) => void }) {
   const [projects, setProjects] = useState<MemoryProject[]>([]);
-  const [status, setStatus] = useState("Loading your local archive…");
+  const [status, setStatus] = useState("Opening Moment Vault…");
 
   const refresh = useCallback(async () => {
     try {
       const saved = await listProjects();
       setProjects(saved);
-      setStatus(saved.length ? `${saved.length} project${saved.length === 1 ? "" : "s"} stored on this device.` : "Your local archive is empty.");
+      setStatus(saved.length ? `${saved.length} project${saved.length === 1 ? "" : "s"} stored on this device.` : "Your Moment Vault is empty.");
     } catch {
       setStatus("Local storage is unavailable or full. You can still create and download memories.");
     }
@@ -25,7 +26,7 @@ export function ArchiveStage({ onNew, onOpen }: { onNew: () => void; onOpen: (pr
       .then((saved) => {
         if (!active) return;
         setProjects(saved);
-        setStatus(saved.length ? `${saved.length} project${saved.length === 1 ? "" : "s"} stored on this device.` : "Your local archive is empty.");
+        setStatus(saved.length ? `${saved.length} project${saved.length === 1 ? "" : "s"} stored on this device.` : "Your Moment Vault is empty.");
       })
       .catch(() => active && setStatus("Local storage is unavailable or full. You can still create and download memories."));
     return () => { active = false; };
@@ -38,7 +39,7 @@ export function ArchiveStage({ onNew, onOpen }: { onNew: () => void; onOpen: (pr
   };
 
   const erase = async () => {
-    if (!window.confirm("Erase every Memory Mosaic project and setting stored in this browser? This cannot be undone.")) return;
+    if (!window.confirm("Erase every Momenza project and setting stored in this browser? This cannot be undone.")) return;
     await eraseAllLocalData();
     await refresh();
   };
@@ -46,13 +47,13 @@ export function ArchiveStage({ onNew, onOpen }: { onNew: () => void; onOpen: (pr
   return (
     <main className="app-screen section-shell archive-screen">
       <div className="stage-heading stage-heading--compact">
-        <span className="step-kicker">LOCAL ARCHIVE</span>
-        <h1>MEMORIES THAT LIVE <mark className="highlight-blue">RIGHT HERE.</mark></h1>
+        <span className="step-kicker">MOMENT VAULT</span>
+        <HighlightedHeading as="h1" lines={[{ text: "MEMORIES THAT LIVE" }, { text: "RIGHT HERE", tone: "blue" }]} />
         <p>Projects below are stored in this browser&apos;s IndexedDB. Clearing browser data may remove them, so download the keepers.</p>
       </div>
       <div className="archive-toolbar"><p role="status">{status}</p><div><NeoButton tone="yellow" compact onClick={onNew}>+ New memory</NeoButton><NeoButton tone="white" compact onClick={() => void erase()} disabled={projects.length === 0}>Erase all local data</NeoButton></div></div>
       {projects.length === 0 ? (
-        <section className="empty-archive neo-card"><div>□</div><h2>Nothing tucked away yet</h2><p>Start a camera-free demo or use your webcam to make your first mosaic.</p><NeoButton tone="pink" onClick={onNew}>Create the first one</NeoButton></section>
+        <section className="empty-archive neo-card"><div>□</div><h2>Nothing tucked away yet</h2><p>Start a camera-free demo or use Momenza Cam to make your first memory.</p><NeoButton tone="pink" onClick={onNew}>Start the Moment</NeoButton></section>
       ) : (
         <div className="archive-grid">
           {projects.map((project) => (
@@ -66,7 +67,7 @@ export function ArchiveStage({ onNew, onOpen }: { onNew: () => void; onOpen: (pr
           ))}
         </div>
       )}
-      <section className="archive-privacy-note"><span>⌂</span><div><b>THIS ARCHIVE IS DEVICE-LOCAL</b><p>No account, cloud sync, analytics trail, or remote backup is attached to these memories.</p></div></section>
+      <section className="archive-privacy-note"><span>⌂</span><div><b>MOMENT VAULT IS DEVICE-LOCAL</b><p>No account, cloud sync, analytics trail, or remote backup is attached to these memories.</p></div></section>
     </main>
   );
 }

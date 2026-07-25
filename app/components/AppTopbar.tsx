@@ -8,13 +8,13 @@ export function AppTopbar({ stage, highContrast, onToggleContrast, onHome, onArc
   const progress = index < 0 ? 100 : ((index + 1) / FLOW.length) * 100;
   return (
     <header className="app-topbar">
-      <button className="logo-button" onClick={onHome} aria-label="Return to Memory Mosaic landing page">
-        <Logo />
+      <button className="logo-button" onClick={onHome} aria-label="Return to Momenza landing page">
+        <Logo decorative />
       </button>
       <div className="journey-progress" aria-label={`Journey progress ${Math.round(progress)} percent`}>
         <span style={{ width: `${progress}%` }} />
       </div>
-      <div className="app-topbar__actions"><button className="text-button" onClick={onToggleContrast} aria-pressed={highContrast}>Contrast: {highContrast ? "on" : "off"}</button><button className="text-button" onClick={onArchive}>Local archive</button></div>
+      <div className="app-topbar__actions"><button className="text-button" onClick={onToggleContrast} aria-pressed={highContrast}>Contrast: {highContrast ? "on" : "off"}</button><button className="text-button" onClick={onArchive}>Moment Vault</button></div>
     </header>
   );
 }

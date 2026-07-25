@@ -11,13 +11,13 @@ export type GestureFeedback = {
   confidence: number;
 };
 
-type Landmark = { x: number; y: number; z: number };
+export type HandLandmark = { x: number; y: number; z: number };
 
-function distance(a: Landmark, b: Landmark): number {
+function distance(a: HandLandmark, b: HandLandmark): number {
   return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-function classifyLandmarks(landmarks: Landmark[]): GestureFeedback {
+function classifyLandmarks(landmarks: HandLandmark[]): GestureFeedback {
   if (landmarks.length < 21) return { gesture: "none", confidence: 0 };
   const pinch = distance(landmarks[4], landmarks[8]);
   if (pinch < GESTURE_THRESHOLDS.pinchDistance) {
@@ -32,6 +32,7 @@ function classifyLandmarks(landmarks: Landmark[]): GestureFeedback {
 export async function startHandTracking(
   video: HTMLVideoElement,
   onFeedback: (feedback: GestureFeedback) => void,
+  onLandmarks?: (landmarks: HandLandmark[]) => void,
 ): Promise<() => void> {
   const { FilesetResolver, HandLandmarker } = await import("@mediapipe/tasks-vision");
   const vision = await FilesetResolver.forVisionTasks(
@@ -57,7 +58,9 @@ export async function startHandTracking(
     if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
       lastVideoTime = video.currentTime;
       const result = landmarker.detectForVideo(video, performance.now());
-      onFeedback(classifyLandmarks((result.landmarks[0] ?? []) as Landmark[]));
+      const landmarks = (result.landmarks[0] ?? []) as HandLandmark[];
+      onFeedback(classifyLandmarks(landmarks));
+      onLandmarks?.(landmarks);
     }
     animationFrame = requestAnimationFrame(detect);
   };

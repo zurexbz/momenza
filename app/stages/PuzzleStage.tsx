@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NeoButton } from "../components/NeoButton";
+import { HighlightedHeading } from "../components/HighlightedHeading";
 import { type DifficultyRecommendation } from "../lib/adaptive";
 import { correctTileForHint, generateSolvablePuzzle, isSolved, moveTile, type PuzzleSize } from "../lib/puzzle";
 import type { PuzzleResult } from "../types";
@@ -75,8 +76,8 @@ export function PuzzleStage({
   return (
     <main className="app-screen section-shell puzzle-screen">
       <div className="stage-heading stage-heading--compact">
-        <span className="step-kicker">STEP 5 / IMAGE PUZZLE</span>
-        <h1>PUT THE MOMENT <mark className="highlight-green">BACK TOGETHER.</mark></h1>
+        <span className="step-kicker">STEP 5 / PUZZLE RUSH</span>
+        <HighlightedHeading as="h1" lines={[{ text: "PUT THE MOMENT" }, { text: "BACK TOGETHER", tone: "green" }]} />
         <p>The {size}×{size} grid is locked for this round. Your next recommendation is explained before it is ever applied.</p>
       </div>
       <div className="recommendation-banner">
@@ -84,7 +85,7 @@ export function PuzzleStage({
       </div>
       <div className="puzzle-layout">
         <section className="puzzle-board-card neo-card">
-          <header><span>PUZZLE / {size}×{size}</span><div><b>{formattedTime}</b><b>{moves} MOVES</b></div></header>
+          <header><span>PUZZLE RUSH / {size}×{size}</span><div><b>{formattedTime}</b><b>{moves} MOVES</b></div></header>
           <div className="puzzle-wrap">
             <div
               className={`puzzle-board ${highlightEdges ? "show-edges" : ""} ${complete ? "is-complete" : ""}`}
@@ -115,7 +116,7 @@ export function PuzzleStage({
               })}
             </div>
             {showPreview ? <div className="puzzle-preview-overlay" style={{ backgroundImage: `url(${photo})` }}><span>QUICK PEEK</span></div> : null}
-            {complete ? <div className="puzzle-success"><span>★</span><h2>MOSAIC COMPLETE!</h2><p>{formattedTime} · {moves} moves · {hints} hints</p><NeoButton tone="green" onClick={finish}>Decorate this memory →</NeoButton></div> : null}
+            {complete ? <div className="puzzle-success"><span>★</span><h2>PUZZLE RUSH COMPLETE!</h2><p>{formattedTime} · {moves} moves · {hints} hints</p><NeoButton tone="green" onClick={finish}>Open Remix Studio →</NeoButton></div> : null}
           </div>
         </section>
         <aside className="puzzle-tools">

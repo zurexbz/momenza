@@ -9,22 +9,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = `${protocol}://${host}`;
   return {
     metadataBase: new URL(origin),
-    title: { default: "Memory Mosaic", template: "%s · Memory Mosaic" },
-    description: "A private browser photo booth that turns captures into puzzles and local memory stories.",
-    applicationName: "Memory Mosaic",
+    title: { default: "Momenza", template: "%s · Momenza" },
+    description: "Momenza is a private browser photo playground for camera capture, Puzzle Rush, Remix Studio, and device-local memory stories.",
+    applicationName: "Momenza",
     manifest: "/manifest.webmanifest",
-    icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
-    appleWebApp: { capable: true, statusBarStyle: "default", title: "Memory Mosaic" },
+    icons: { icon: "/brand/momenza-favicon-64.png", shortcut: "/brand/momenza-favicon-64.png", apple: "/brand/momenza-icon-192.png" },
+    appleWebApp: { capable: true, statusBarStyle: "default", title: "Momenza" },
     openGraph: {
-      title: "Memory Mosaic — Snap it. Solve it. Keep it.",
-      description: "A gesture-powered photo booth and puzzle studio that keeps every frame on your device.",
+      title: "Momenza — Snap it. Play it. Keep it.",
+      description: "A gesture-powered photo playground and Puzzle Rush studio that keeps every frame on your device.",
       type: "website",
-      images: [{ url: `${origin}/og.png`, width: 1200, height: 630, alt: "Memory Mosaic — Snap it. Solve it. Keep it." }],
+      images: [{ url: `${origin}/og.png`, width: 1200, height: 630, alt: "Momenza — Snap it. Play it. Keep it." }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Memory Mosaic",
-      description: "A private, playful photo booth inside your browser.",
+      title: "Momenza",
+      description: "Snap it. Play it. Keep it — privately in your browser.",
       images: [`${origin}/og.png`],
     },
   };

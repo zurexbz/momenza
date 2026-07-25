@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { BrowserPanel } from "../components/BrowserPanel";
+import { HighlightedHeading } from "../components/HighlightedHeading";
 import { NeoButton } from "../components/NeoButton";
 import { downloadBlob, renderMemory, type ExportFormat } from "../lib/export";
 import type { MemoryProject } from "../types";
@@ -46,8 +47,9 @@ export function ExportStage({
     setExporting(format);
     setStatus(`Preparing ${format} export…`);
     try {
-      const blob = await renderMemory(project.photos, project.decorations, format, project.settings.layout, project.drawing, project.background, project.frame);
-      downloadBlob(blob, `memory-mosaic-${format}-${project.id.slice(-6)}.png`);
+      const blob = await renderMemory(project.photos, project.decorations, format, project.settings.layout, project.drawing, project.background, project.frame, project.settings.filter);
+      const timestamp = project.updatedAt.replace(/\D/g, "").slice(0, 14);
+      downloadBlob(blob, `momenza-memory-${timestamp}.png`);
       setStatus("Export ready. Your download should begin now.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Export failed. Please try another format.");
@@ -60,18 +62,18 @@ export function ExportStage({
     <main className="app-screen section-shell export-screen">
       <div className="stage-heading stage-heading--compact">
         <span className="step-kicker">STEP 7 / PREVIEW & EXPORT</span>
-        <h1>YOUR MEMORY IS <mark className="highlight-yellow">READY TO GO.</mark></h1>
-        <p>Choose a download shape. Every export is rendered on this device, directly from your local project.</p>
+        <HighlightedHeading as="h1" lines={[{ text: "YOUR MEMORY IS" }, { text: "READY TO GO", tone: "yellow" }]} />
+        <p>Choose a download shape. The photo order, {project.settings.filter} Vibe Lab filter, captions, and decorations below are rendered on this device.</p>
       </div>
       <div className="export-layout">
         <BrowserPanel title="final-memory.preview" badge="LOCAL RENDER">
           <div className={`final-preview final-preview--${project.settings.layout}`} style={{ background: project.background, borderColor: project.frame }}>
-            <div className="final-preview-grid">
-              {project.photos.map((photo, index) => <img src={photo} alt={`Final memory frame ${index + 1}`} key={index} />)}
+            <div className={`final-preview-grid photo-filter--${project.settings.filter}`} data-testid={`final-filter-${project.settings.filter}`}>
+              {project.photos.map((photo, index) => <img src={photo} alt={`Final Momenza frame ${index + 1}`} data-testid={`final-photo-${index + 1}`} key={index} />)}
             </div>
             {project.decorations.map((decoration) => <span key={decoration.id} className={`final-decoration final-decoration--${decoration.kind}`} style={{ left: `${decoration.x}%`, top: `${decoration.y}%`, transform: `translate(-50%, -50%) rotate(${decoration.rotation}deg) scale(${decoration.scale})`, color: decoration.color }}>{decoration.value}</span>)}
             {project.drawing ? <img className="drawing-layer" src={project.drawing} alt="Freehand drawing" /> : null}
-            <b className="final-signature">MEMORY MOSAIC / {new Date(project.createdAt).toLocaleDateString()}</b>
+            <b className="final-signature">MOMENZA / {new Date(project.createdAt).toLocaleDateString()}</b>
           </div>
         </BrowserPanel>
         <section className="export-options">
@@ -81,14 +83,14 @@ export function ExportStage({
               <NeoButton tone={option.id === "story" ? "pink" : option.id === "square" ? "blue" : "yellow"} compact onClick={() => void exportFile(option.id)} disabled={exporting !== null}>{exporting === option.id ? "Rendering…" : option.label}</NeoButton>
             </article>
           ))}
-          <article className="export-card export-card--muted"><span>▶</span><div><h2>Animated recap</h2><p>Short WebM recaps are on the next studio roadmap.</p></div><button disabled>COMING NEXT</button></article>
+          <article className="export-card export-card--muted"><span>▶</span><div><h2>Momenza Reel</h2><p>Animated memory exports are on the next studio roadmap.</p></div><button disabled>COMING NEXT</button></article>
           <p className="status-message" role="status" aria-live="polite">{status}</p>
-          <div className="button-row"><NeoButton tone="white" onClick={onEdit}>← Back to editor</NeoButton><NeoButton tone="green" onClick={onArchive}>Open local archive →</NeoButton></div>
+          <div className="button-row"><NeoButton tone="white" onClick={onEdit}>← Back to Remix Studio</NeoButton><NeoButton tone="green" onClick={onArchive}>Open Moment Vault →</NeoButton></div>
         </section>
       </div>
 
       <section className="privacy-dashboard">
-        <div className="privacy-dashboard__heading"><span>PRIVACY PANEL</span><h2>What&apos;s active right now</h2><p>A plain-language view of permissions, streams, and local storage.</p></div>
+        <div className="privacy-dashboard__heading"><span>PRIVACY HUB</span><h2>What&apos;s active right now</h2><p>A plain-language view of permissions, streams, and local storage.</p></div>
         <div className="privacy-metrics">
           <div><span className={cameraPermission === "granted" ? "status-dot status-dot--green" : "status-dot"} /><small>CAMERA PERMISSION</small><b>{cameraPermission}</b></div>
           <div><span className={cameraRunning ? "status-dot status-dot--pink" : "status-dot status-dot--green"} /><small>CAMERA STREAM</small><b>{cameraRunning ? "Running" : "Stopped"}</b></div>

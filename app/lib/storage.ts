@@ -1,4 +1,5 @@
 import type { MemoryProject } from "../types";
+import { normalizeSettings } from "./settings";
 
 const DATABASE_NAME = "memory-mosaic";
 const DATABASE_VERSION = 1;
@@ -18,14 +19,14 @@ function openDatabase(): Promise<IDBDatabase> {
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Local archive could not be opened."));
+    request.onerror = () => reject(request.error ?? new Error("Moment Vault could not be opened."));
   });
 }
 
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Local archive request failed."));
+    request.onerror = () => reject(request.error ?? new Error("Moment Vault request failed."));
   });
 }
 
@@ -36,9 +37,9 @@ export function serializeProject(project: MemoryProject): string {
 export function deserializeProject(value: string): MemoryProject {
   const parsed = JSON.parse(value) as MemoryProject;
   if (!parsed.id || !parsed.createdAt || !Array.isArray(parsed.photos)) {
-    throw new Error("This Memory Mosaic project is incomplete or damaged.");
+    throw new Error("This Momenza project is incomplete or damaged.");
   }
-  return parsed;
+  return { ...parsed, settings: normalizeSettings(parsed.settings) };
 }
 
 export async function saveProject(project: MemoryProject): Promise<void> {
@@ -57,7 +58,9 @@ export async function listProjects(): Promise<MemoryProject[]> {
   const database = await openDatabase();
   const projects = await requestResult(database.transaction(PROJECT_STORE).objectStore(PROJECT_STORE).getAll());
   database.close();
-  return projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return projects
+    .map((project) => ({ ...project, settings: normalizeSettings(project.settings) }))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export async function deleteProject(id: string): Promise<void> {

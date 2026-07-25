@@ -15,7 +15,7 @@ function solvable(tiles: number[], size: PuzzleSize) {
 }
 
 describe("sliding puzzle", () => {
-  it.each([2, 3, 4] as PuzzleSize[])("generates a reachable %sx%s board", (size) => {
+  it.each([3, 4, 5] as PuzzleSize[])("generates a reachable %sx%s board", (size) => {
     let seed = 17;
     const board = generateSolvablePuzzle(size, 140, () => {
       seed = (seed * 9301 + 49297) % 233280;

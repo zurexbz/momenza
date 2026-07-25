@@ -1,17 +1,19 @@
-# Memory Mosaic
+# Momenza
 
-Memory Mosaic is a privacy-friendly browser photo booth. Capture three or four frames, solve an adaptive sliding puzzle, decorate the result, and export a high-resolution keepsake. The complete demo works without a camera.
+Momenza is a privacy-friendly browser photo playground: **Snap it. Play it. Keep it.** Capture three or four frames in Momenza Cam, solve a 3×3, 4×4, or 5×5 Puzzle Rush, decorate and filter the result in Remix Studio and Vibe Lab, then export a high-resolution keepsake. The complete demo works without a camera.
 
 ## Highlights
 
-- Camera capture with MediaPipe hand tracking plus touch, mouse, keyboard, and on-screen alternatives
-- Solvable 2×2, 3×3, and 4×4 sliding puzzles with explainable next-round recommendations
-- Layered captions, dates, moods, stickers, shapes, freehand drawing, and optional voice notes
+- Momenza Cam capture with MediaPipe hand tracking plus touch, mouse, keyboard, and on-screen alternatives
+- Vibe Check live calibration across pinch, open-palm, and movement-range steps
+- Solvable 3×3, 4×4, and 5×5 sliding puzzles with explainable next-round recommendations
+- Canonical photo reordering via drag-and-drop, touch selection, keyboard-friendly buttons, and undo
+- Layered captions, dates, moods, stickers, shapes, freehand drawing, Vibe Lab filters, and optional voice notes
 - High-resolution PNG, square, and printable strip exports using the Canvas API
-- Device-local IndexedDB project archive and a live privacy dashboard
+- Device-local Moment Vault and a live Privacy Hub
 - PWA manifest, offline shell caching, high-contrast mode, reduced-motion support, and responsive layouts
 
-Photos and recordings are not uploaded. Camera, puzzle, editing, persistence, and export work remain separated in `app/lib` and stage components.
+Photos and recordings are not uploaded. The IndexedDB database retains its original internal name so projects saved before the Momenza rebrand remain available.
 
 ## Requirements
 
@@ -24,8 +26,6 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by the development server.
-
 ## Verify
 
 ```bash
@@ -35,5 +35,3 @@ npm run test:unit
 npm run test:e2e
 npm run build
 ```
-
-The end-to-end test uses the installed Microsoft Edge channel on Windows. On other platforms, Playwright uses its configured default browser.

@@ -1,15 +1,7 @@
-export function Logo() {
+export function Logo({ decorative = false }: { decorative?: boolean }) {
   return (
-    <span className="logo" aria-label="Memory Mosaic home">
-      <span className="logo-mark" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
-      <span>
-        MEMORY <b>MOSAIC</b>
-      </span>
+    <span className="logo">
+      <img src="/brand/momenza-logo-horizontal.png" alt={decorative ? "" : "Momenza"} />
     </span>
   );
 }

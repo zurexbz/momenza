@@ -23,23 +23,23 @@ export function recommendDifficulty(results: PuzzleResult[]): DifficultyRecommen
 
   if (averageSeconds <= 38 && averageMistakes <= 2 && hintTotal === 0) {
     return {
-      size: 4,
+      size: 5,
       label: "Big brain mode",
-      reason: "Your recent solves were quick and accurate, so a 4×4 is ready when you are.",
+      reason: "Your recent solves were quick and accurate, so a 5×5 is ready when you are.",
     };
   }
 
   if (averageSeconds > 95 || averageMistakes >= 7 || hintTotal >= 3) {
     return {
-      size: 2,
+      size: 3,
       label: "Easy rhythm",
-      reason: "A relaxed 2×2 keeps the next memory playful without adding pressure.",
+      reason: "A relaxed 3×3 keeps the next memory playful without adding pressure.",
     };
   }
 
   return {
-    size: 3,
+    size: 4,
     label: "Balanced challenge",
-    reason: "Your pace fits a 3×3: enough movement to feel rewarding, without slowing the story.",
+    reason: "Your pace fits a 4×4: enough movement to feel rewarding, without slowing the story.",
   };
 }

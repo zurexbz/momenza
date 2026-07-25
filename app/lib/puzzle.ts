@@ -1,4 +1,6 @@
-export type PuzzleSize = 2 | 3 | 4;
+import type { PuzzleSize } from "../types";
+
+export type { PuzzleSize };
 
 export function solvedTiles(size: PuzzleSize): number[] {
   return Array.from({ length: size * size }, (_, index) => (index + 1) % (size * size));

@@ -1,11 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { HighlightedHeading } from "../components/HighlightedHeading";
 import { NeoButton } from "../components/NeoButton";
 import { commitHistory, createHistory, redoHistory, undoHistory, type EditorSnapshot } from "../lib/editorHistory";
 import type { Decoration, DecorationKind, FilterChoice, LayoutChoice } from "../types";
 
 const COLORS = ["#ff5c9a", "#ffd84d", "#4d96ff", "#75d86a", "#fffdf5"];
+const FILTERS: { id: FilterChoice; label: string }[] = [
+  { id: "normal", label: "Original" },
+  { id: "warm", label: "Warm" },
+  { id: "mono", label: "Monochrome" },
+  { id: "contrast", label: "High Contrast" },
+];
 
 function makeDecoration(kind: DecorationKind, value: string, color = "#fffdf5"): Decoration {
   return {
@@ -24,12 +31,14 @@ export function EditorStage({
   photos,
   layout,
   filter,
+  onFilterChange,
   initialSnapshot,
   onFinish,
 }: {
   photos: string[];
   layout: LayoutChoice;
   filter: FilterChoice;
+  onFilterChange: (filter: FilterChoice) => void;
   initialSnapshot?: EditorSnapshot;
   onFinish: (snapshot: EditorSnapshot) => void;
 }) {
@@ -162,16 +171,23 @@ export function EditorStage({
   return (
     <main className="app-screen editor-screen">
       <div className="section-shell stage-heading stage-heading--compact">
-        <span className="step-kicker">STEP 6 / MEMORY EDITOR</span>
-        <h1>MAKE IT FEEL <mark className="highlight-pink">LIKE YOURS.</mark></h1>
+        <span className="step-kicker">STEP 6 / REMIX STUDIO</span>
+        <HighlightedHeading as="h1" lines={[{ text: "MAKE IT FEEL" }, { text: "LIKE YOURS", tone: "pink" }]} />
         <p>Tap a layer to move it. Use the controls to scale, rotate, recolor, or remove it.</p>
       </div>
-      <div className="editor-toolbar" aria-label="Memory editor tools">
+      <div className="editor-toolbar" aria-label="Remix Studio tools">
         <div className="toolbar-group"><b>ADD</b><button onClick={() => add(makeDecoration("caption", caption, "#fffdf5"))}>Aa Caption</button><button onClick={() => add(makeDecoration("date", new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }).toUpperCase(), "#ffd84d"))}>▣ Date</button><button onClick={() => add(makeDecoration("shape", "●", "#4d96ff"))}>● Shape</button></div>
         <div className="toolbar-group"><b>STICKERS</b>{["★", "♥", "☺", "✦"].map((sticker) => <button key={sticker} onClick={() => add(makeDecoration("sticker", sticker, COLORS[Math.floor(Math.random() * 4)]))}>{sticker}</button>)}</div>
         <div className="toolbar-group"><b>HISTORY</b><button disabled={history.past.length === 0} onClick={() => setHistory((value) => undoHistory(value))}>↶ Undo</button><button disabled={history.future.length === 0} onClick={() => setHistory((value) => redoHistory(value))}>↷ Redo</button></div>
         <div className="toolbar-group"><b>VIEW</b><button onClick={() => setZoom((value) => Math.max(0.75, value - 0.1))}>−</button><span>{Math.round(zoom * 100)}%</span><button onClick={() => setZoom((value) => Math.min(1.4, value + 0.1))}>+</button></div>
       </div>
+
+      <section className="vibe-lab section-shell" aria-labelledby="vibe-lab-heading">
+        <div><span>VIBE LAB</span><h2 id="vibe-lab-heading">Choose the complete layout filter</h2><p>Filters are non-destructive: your original captures stay untouched, and every export uses the selected look.</p></div>
+        <div className="vibe-filter-grid">
+          {FILTERS.map((option) => <button key={option.id} className={filter === option.id ? "is-selected" : ""} onClick={() => onFilterChange(option.id)} aria-pressed={filter === option.id} aria-label={`Apply ${option.label} filter to the complete layout`}><span className={`vibe-filter-preview photo-filter--${option.id}`}>{photos[0] ? <img src={photos[0]} alt="" /> : null}</span><b>{option.label}</b><em>{filter === option.id ? "✓ SELECTED" : "APPLY"}</em></button>)}
+        </div>
+      </section>
 
       <div className="editor-layout section-shell">
         <aside className="editor-sidebar editor-sidebar--left neo-card">
@@ -192,11 +208,11 @@ export function EditorStage({
 
         <section className="editor-canvas-shell" style={{ background: current.background }}>
           <div
-            className={`memory-canvas memory-canvas--${layout} photo-filter--${filter}`}
+            className={`memory-canvas memory-canvas--${layout}`}
             style={{ transform: `scale(${zoom})`, borderColor: current.frame }}
           >
-            <div className="memory-photo-grid">
-              {photos.map((photo, index) => <img src={photo} alt={`Memory frame ${index + 1}`} key={index} />)}
+            <div className={`memory-photo-grid photo-filter--${filter}`} data-testid={`editor-filter-${filter}`}>
+              {photos.map((photo, index) => <img src={photo} alt={`Momenza frame ${index + 1}`} key={index} />)}
             </div>
             {current.decorations.map((decoration) => (
               <button
@@ -221,7 +237,7 @@ export function EditorStage({
               onPointerUp={finishDrawing}
               onPointerCancel={finishDrawing}
             />
-            <span className="memory-signature">MEMORY MOSAIC / LOCAL EDIT</span>
+            <span className="memory-signature">MOMENZA / REMIX STUDIO</span>
           </div>
         </section>
 

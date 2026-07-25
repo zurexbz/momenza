@@ -1,5 +1,5 @@
-const CACHE = "memory-mosaic-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg"];
+const CACHE = "momenza-v2";
+const SHELL = ["/", "/manifest.webmanifest", "/brand/momenza-favicon-64.png", "/brand/momenza-icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

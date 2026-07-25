@@ -1,6 +1,17 @@
-import type { Decoration, LayoutChoice } from "../types";
+import type { Decoration, FilterChoice, LayoutChoice } from "../types";
 
 export type ExportFormat = "story" | "square" | "strip";
+
+export function canvasFilterFor(filter: FilterChoice): string {
+  if (filter === "warm") return "saturate(1.1) sepia(0.16) contrast(1.03)";
+  if (filter === "mono") return "grayscale(1) contrast(1.08)";
+  if (filter === "contrast") return "contrast(1.35) saturate(1.25)";
+  return "none";
+}
+
+export function orderedPhotosForExport(photos: readonly string[]): string[] {
+  return [...photos];
+}
 
 function loadImage(source: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -58,9 +69,10 @@ export async function renderMemory(
   drawing?: string,
   background = "#ffd84d",
   frame = "#111111",
+  filter: FilterChoice = "normal",
 ): Promise<Blob> {
   if (photos.length === 0) throw new Error("Capture at least one frame before exporting.");
-  const images = await Promise.all(photos.map(loadImage));
+  const images = await Promise.all(orderedPhotosForExport(photos).map(loadImage));
   const canvas = document.createElement("canvas");
   const isStrip = format === "strip" || (format === "story" && preferredLayout === "strip");
   canvas.width = format === "square" ? 1600 : isStrip ? 1200 : 1800;
@@ -85,7 +97,10 @@ export async function renderMemory(
       const y = padding + index * (slotHeight + gap);
       context.fillStyle = "#111111";
       context.fillRect(padding + 10, y + 10, innerWidth, slotHeight);
+      context.save();
+      context.filter = canvasFilterFor(filter);
       drawCover(context, image, padding, y, innerWidth, slotHeight);
+      context.restore();
     });
   } else {
     const columns = 2;
@@ -95,7 +110,10 @@ export async function renderMemory(
     images.forEach((image, index) => {
       const x = padding + (index % columns) * (slotWidth + gap);
       const y = padding + Math.floor(index / columns) * (slotHeight + gap);
+      context.save();
+      context.filter = canvasFilterFor(filter);
       drawCover(context, image, x, y, slotWidth, slotHeight);
+      context.restore();
     });
   }
 
@@ -107,7 +125,7 @@ export async function renderMemory(
   context.fillStyle = "#111111";
   context.font = "900 30px Arial, sans-serif";
   context.textAlign = "left";
-  context.fillText("MEMORY MOSAIC / MADE LOCALLY", padding, canvas.height - 38);
+  context.fillText("MOMENZA / MADE LOCALLY", padding, canvas.height - 38);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(
