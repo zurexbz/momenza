@@ -6,6 +6,7 @@ import { HighlightedHeading } from "../components/HighlightedHeading";
 import { NeoButton } from "../components/NeoButton";
 import { attachMediaStream } from "../lib/cameraStream";
 import { GESTURE_THRESHOLDS, startHandTracking, type GestureFeedback } from "../lib/gesture";
+import { photoCountForLayout } from "../lib/layouts";
 import { movePhoto } from "../lib/photoOrder";
 import type { LayoutChoice } from "../types";
 
@@ -55,14 +56,14 @@ function generateDemoPhoto(index: number): string {
 export function CameraStage({ demoMode, stream, layout, photos, onPhotosChange, onContinue, onCameraError }: { demoMode: boolean; stream: MediaStream | null; layout: LayoutChoice; photos: string[]; onPhotosChange: (photos: string[]) => void; onContinue: () => void; onCameraError: (message: string) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastGestureRef = useRef(0);
-  const [feedback, setFeedback] = useState<GestureFeedback>({ gesture: "none", confidence: 0 });
+  const [feedback, setFeedback] = useState<GestureFeedback>({ gesture: "none", confidence: 0, readiness: 0, handDetected: false, guidance: "No hand detected" });
   const [trackingState, setTrackingState] = useState<"idle" | "loading" | "ready" | "failed">(demoMode ? "ready" : "idle");
   const [countdown, setCountdown] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [lastOrder, setLastOrder] = useState<string[] | null>(null);
-  const target = layout === "strip" ? 3 : 4;
+  const target = photoCountForLayout(layout);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -165,7 +166,7 @@ export function CameraStage({ demoMode, stream, layout, photos, onPhotosChange, 
           </button>
         </BrowserPanel>
         <aside className="capture-sidebar">
-          <div className={`gesture-status gesture-status--${trackingState}`}><span className="gesture-symbol">{feedback.gesture === "pinch" ? "👌" : "✋"}</span><div><small>GESTURE STATUS</small><b>{demoMode ? "Demo alternative ready" : trackingState === "failed" ? "Tracking unavailable" : feedback.gesture === "pinch" ? "Pinch seen" : "Show your hand"}</b><em>{trackingState === "failed" ? "Use Space, touch, or the button" : `${Math.round(feedback.confidence * 100)}% confidence`}</em></div></div>
+          <div className={`gesture-status gesture-status--${trackingState}`}><span className="gesture-symbol">{feedback.gesture === "pinch" ? "👌" : "✋"}</span><div><small>HAND READINESS</small><b>{demoMode ? "Demo alternative ready" : trackingState === "failed" ? "Tracking unavailable" : feedback.guidance}</b><em>{trackingState === "failed" ? "Use Space, touch, or the button" : `${Math.round((demoMode ? 0.88 : feedback.readiness) * 100)}% ready`}</em></div></div>
           <div className="capture-slots" aria-label="Reorder captured photos">
             {Array.from({ length: target }, (_, index) => {
               const filled = Boolean(photos[index]);

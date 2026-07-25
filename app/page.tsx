@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import MemoryMosaicApp from "./MemoryMosaicApp";
 
 export const metadata: Metadata = {
-  title: "Momenza — Snap it. Play it. Keep it.",
-  description: "A private, playful browser photo playground with Momenza Cam, Puzzle Rush, Remix Studio, and Moment Vault.",
+  title: "Momenza — SNAP IT. PLAY IT. KEEP IT.",
+  description: "A playful browser photo playground with device-local Solo Mode and private, temporary Momenza Together rooms.",
 };
 
 export default function Home() {

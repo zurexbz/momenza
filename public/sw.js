@@ -1,4 +1,4 @@
-const CACHE = "momenza-v2";
+const CACHE = "momenza-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/brand/momenza-favicon-64.png", "/brand/momenza-icon-192.png"];
 
 self.addEventListener("install", (event) => {

@@ -97,7 +97,7 @@ export function ExportStage({
           <div><span className="status-dot status-dot--green" /><small>MICROPHONE STREAM</small><b>Stopped</b></div>
           <div><span className="status-dot status-dot--blue" /><small>LOCAL STORAGE</small><b>{storageUsage}</b></div>
         </div>
-        <p><b>NO NETWORK UPLOADS:</b> captured photos and recordings remain within browser-managed storage on this device.</p>
+        <p><b>SOLO MODE:</b> captured photos and recordings remain within browser-managed storage on this device.</p>
       </section>
     </main>
   );

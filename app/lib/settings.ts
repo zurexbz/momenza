@@ -1,27 +1,28 @@
-import type { FilterChoice, LayoutChoice, ProjectSettings, PuzzleMode, PuzzleSize } from "../types";
+import type { FilterChoice, ProjectSettings, PuzzleSize } from "../types";
+import { normalizeLayout } from "./layouts";
 
-export const SUPPORTED_PUZZLE_SIZES: readonly PuzzleSize[] = [3, 4, 5];
+export const SUPPORTED_PUZZLE_SIZES: readonly PuzzleSize[] = [2, 3, 4];
 
 export const DEFAULT_SETTINGS: ProjectSettings = {
-  layout: "strip",
+  layout: "strip-1x3",
   filter: "normal",
-  puzzleMode: "standard",
-  puzzleSize: 3,
+  puzzleSize: 2,
   highContrast: false,
 };
 
-const LAYOUTS: readonly LayoutChoice[] = ["strip", "grid"];
 const FILTERS: readonly FilterChoice[] = ["normal", "warm", "mono", "contrast"];
-const MODES: readonly PuzzleMode[] = ["relaxed", "standard", "challenge"];
 
 export function normalizeSettings(value: unknown): ProjectSettings {
-  const candidate = value && typeof value === "object" ? value as Partial<ProjectSettings> & { puzzleSize?: number } : {};
-  const legacySize = candidate.puzzleMode === "challenge" ? 4 : 3;
+  const candidate = value && typeof value === "object" ? value as { layout?: unknown; filter?: unknown; puzzleSize?: unknown; highContrast?: unknown } : {};
+  const normalizedSize = candidate.puzzleSize === 5
+    ? 4
+    : typeof candidate.puzzleSize === "number" && SUPPORTED_PUZZLE_SIZES.includes(candidate.puzzleSize as PuzzleSize)
+      ? candidate.puzzleSize as PuzzleSize
+      : DEFAULT_SETTINGS.puzzleSize;
   return {
-    layout: LAYOUTS.includes(candidate.layout as LayoutChoice) ? candidate.layout as LayoutChoice : DEFAULT_SETTINGS.layout,
+    layout: normalizeLayout(candidate.layout),
     filter: FILTERS.includes(candidate.filter as FilterChoice) ? candidate.filter as FilterChoice : DEFAULT_SETTINGS.filter,
-    puzzleMode: MODES.includes(candidate.puzzleMode as PuzzleMode) ? candidate.puzzleMode as PuzzleMode : DEFAULT_SETTINGS.puzzleMode,
-    puzzleSize: SUPPORTED_PUZZLE_SIZES.includes(candidate.puzzleSize as PuzzleSize) ? candidate.puzzleSize as PuzzleSize : legacySize,
+    puzzleSize: normalizedSize,
     highContrast: candidate.highContrast === true,
   };
 }

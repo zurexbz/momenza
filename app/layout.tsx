@@ -1,34 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import "./globals.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const incoming = await headers();
-  const host = incoming.get("host") ?? "localhost:3000";
-  const protocol = incoming.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const origin = `${protocol}://${host}`;
-  return {
-    metadataBase: new URL(origin),
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+export const metadata: Metadata = {
+    metadataBase: new URL(siteUrl),
     title: { default: "Momenza", template: "%s · Momenza" },
-    description: "Momenza is a private browser photo playground for camera capture, Puzzle Rush, Remix Studio, and device-local memory stories.",
+    description: "Momenza is a browser photo playground for device-local Solo Mode and private, temporary Momenza Together rooms.",
     applicationName: "Momenza",
     manifest: "/manifest.webmanifest",
     icons: { icon: "/brand/momenza-favicon-64.png", shortcut: "/brand/momenza-favicon-64.png", apple: "/brand/momenza-icon-192.png" },
     appleWebApp: { capable: true, statusBarStyle: "default", title: "Momenza" },
     openGraph: {
-      title: "Momenza — Snap it. Play it. Keep it.",
-      description: "A gesture-powered photo playground and Puzzle Rush studio that keeps every frame on your device.",
+      title: "Momenza — SNAP IT. PLAY IT. KEEP IT.",
+      description: "A gesture-powered photo playground with device-local Solo Mode and private 24-hour Together rooms.",
       type: "website",
-      images: [{ url: `${origin}/og.png`, width: 1200, height: 630, alt: "Momenza — Snap it. Play it. Keep it." }],
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "Momenza — SNAP IT. PLAY IT. KEEP IT." }],
     },
     twitter: {
       card: "summary_large_image",
       title: "Momenza",
-      description: "Snap it. Play it. Keep it — privately in your browser.",
-      images: [`${origin}/og.png`],
+      description: "SNAP IT. PLAY IT. KEEP IT. Choose device-local Solo Mode or a private Together room.",
+      images: ["/og.png"],
     },
   };
-}
 
 export const viewport: Viewport = {
   width: "device-width",

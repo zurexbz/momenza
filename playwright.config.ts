@@ -15,9 +15,10 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "node node_modules/vinext/dist/cli.js dev --port 4173",
+    command: "node node_modules/next/dist/bin/next dev --port 4173",
     url: "http://localhost:4173",
     reuseExistingServer: true,
     timeout: 120_000,
+    env: { ...process.env, NEXT_PUBLIC_MOMENZA_E2E_MOCK: "1" },
   },
 });

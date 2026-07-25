@@ -1,4 +1,5 @@
 import type { Decoration, FilterChoice, LayoutChoice } from "../types";
+import { getLayout } from "./layouts";
 
 export type ExportFormat = "story" | "square" | "strip";
 
@@ -74,9 +75,10 @@ export async function renderMemory(
   if (photos.length === 0) throw new Error("Capture at least one frame before exporting.");
   const images = await Promise.all(orderedPhotosForExport(photos).map(loadImage));
   const canvas = document.createElement("canvas");
-  const isStrip = format === "strip" || (format === "story" && preferredLayout === "strip");
-  canvas.width = format === "square" ? 1600 : isStrip ? 1200 : 1800;
-  canvas.height = format === "square" ? 1600 : isStrip ? 2600 : 1800;
+  const layout = getLayout(preferredLayout);
+  const portrait = preferredLayout !== "square-2x2";
+  canvas.width = format === "square" ? 1600 : portrait ? (layout.columns === 1 ? 1200 : 1600) : 1800;
+  canvas.height = format === "square" ? 1600 : portrait || format === "strip" ? 2400 : 1800;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Your browser could not create an export canvas.");
 
@@ -91,31 +93,20 @@ export async function renderMemory(
   const gap = 30;
   const innerWidth = canvas.width - padding * 2;
   const innerHeight = canvas.height - padding * 2 - 90;
-  if (isStrip) {
-    const slotHeight = (innerHeight - gap * (images.length - 1)) / images.length;
-    images.forEach((image, index) => {
-      const y = padding + index * (slotHeight + gap);
-      context.fillStyle = "#111111";
-      context.fillRect(padding + 10, y + 10, innerWidth, slotHeight);
-      context.save();
-      context.filter = canvasFilterFor(filter);
-      drawCover(context, image, padding, y, innerWidth, slotHeight);
-      context.restore();
-    });
-  } else {
-    const columns = 2;
-    const rows = Math.ceil(images.length / columns);
-    const slotWidth = (innerWidth - gap) / columns;
-    const slotHeight = (innerHeight - gap * (rows - 1)) / rows;
-    images.forEach((image, index) => {
-      const x = padding + (index % columns) * (slotWidth + gap);
-      const y = padding + Math.floor(index / columns) * (slotHeight + gap);
-      context.save();
-      context.filter = canvasFilterFor(filter);
-      drawCover(context, image, x, y, slotWidth, slotHeight);
-      context.restore();
-    });
-  }
+  const columns = layout.columns;
+  const rows = layout.rows;
+  const slotWidth = (innerWidth - gap * (columns - 1)) / columns;
+  const slotHeight = (innerHeight - gap * (rows - 1)) / rows;
+  images.slice(0, layout.photoCount).forEach((image, index) => {
+    const x = padding + (index % columns) * (slotWidth + gap);
+    const y = padding + Math.floor(index / columns) * (slotHeight + gap);
+    context.fillStyle = "#111111";
+    context.fillRect(x + 10, y + 10, slotWidth, slotHeight);
+    context.save();
+    context.filter = canvasFilterFor(filter);
+    drawCover(context, image, x, y, slotWidth, slotHeight);
+    context.restore();
+  });
 
   if (drawing) {
     const drawingImage = await loadImage(drawing);
@@ -125,7 +116,7 @@ export async function renderMemory(
   context.fillStyle = "#111111";
   context.font = "900 30px Arial, sans-serif";
   context.textAlign = "left";
-  context.fillText("MOMENZA / MADE LOCALLY", padding, canvas.height - 38);
+  context.fillText("MOMENZA / SNAP IT. PLAY IT. KEEP IT.", padding, canvas.height - 38);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(

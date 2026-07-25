@@ -7,17 +7,16 @@ export type Stage =
   | "puzzle"
   | "editor"
   | "export"
-  | "archive";
+  | "archive"
+  | "together";
 
-export type LayoutChoice = "strip" | "grid";
+export type LayoutChoice = "strip-1x3" | "strip-2x3" | "square-2x2";
 export type FilterChoice = "normal" | "warm" | "mono" | "contrast";
-export type PuzzleMode = "relaxed" | "standard" | "challenge";
-export type PuzzleSize = 3 | 4 | 5;
+export type PuzzleSize = 2 | 3 | 4;
 
 export type ProjectSettings = {
   layout: LayoutChoice;
   filter: FilterChoice;
-  puzzleMode: PuzzleMode;
   puzzleSize: PuzzleSize;
   highContrast: boolean;
 };

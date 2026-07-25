@@ -1,7 +1,7 @@
 {
   "name": "Momenza",
   "short_name": "Momenza",
-  "description": "Snap it. Play it. Keep it — a private photo playground in your browser.",
+  "description": "SNAP IT. PLAY IT. KEEP IT. Device-local Solo Mode or private 24-hour Together rooms.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fffdf5",

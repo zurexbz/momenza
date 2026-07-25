@@ -59,7 +59,7 @@ export function ArchiveStage({ onNew, onOpen }: { onNew: () => void; onOpen: (pr
           {projects.map((project) => (
             <article className="archive-card" key={project.id}>
               <div className={`archive-preview archive-preview--${project.settings.layout}`}>
-                {project.photos.slice(0, 4).map((photo, index) => <img src={photo} alt="" key={index} />)}
+                {project.photos.slice(0, 6).map((photo, index) => <img src={photo} alt="" key={index} />)}
               </div>
               <div className="archive-copy"><span>LOCAL PROJECT</span><h2>{project.title}</h2><p>{new Date(project.updatedAt).toLocaleString()} · {project.photos.length} frames</p></div>
               <div className="archive-actions"><NeoButton tone="blue" compact onClick={() => onOpen(project)}>Open preview</NeoButton><button onClick={() => void remove(project.id)} aria-label={`Delete ${project.title}`}>Delete</button></div>

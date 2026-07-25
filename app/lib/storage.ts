@@ -31,7 +31,7 @@ function requestResult<T>(request: IDBRequest<T>): Promise<T> {
 }
 
 export function serializeProject(project: MemoryProject): string {
-  return JSON.stringify(project);
+  return JSON.stringify({ ...project, settings: normalizeSettings(project.settings) });
 }
 
 export function deserializeProject(value: string): MemoryProject {
@@ -45,7 +45,7 @@ export function deserializeProject(value: string): MemoryProject {
 export async function saveProject(project: MemoryProject): Promise<void> {
   const database = await openDatabase();
   const transaction = database.transaction(PROJECT_STORE, "readwrite");
-  transaction.objectStore(PROJECT_STORE).put(project);
+  transaction.objectStore(PROJECT_STORE).put({ ...project, settings: normalizeSettings(project.settings) });
   await new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error ?? new Error("Project could not be saved."));

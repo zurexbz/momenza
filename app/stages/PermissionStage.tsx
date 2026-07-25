@@ -20,7 +20,7 @@ export function PermissionStage({
       <div className="stage-heading">
         <span className="step-kicker">STEP 1 / MOMENZA CAM</span>
         <HighlightedHeading as="h1" lines={[{ text: "YOUR CAMERA" }, { text: "YOUR CALL", tone: "yellow" }]} />
-        <p>Momenza only reads the camera while Momenza Cam is open. Frames are processed in this browser and are never uploaded.</p>
+        <p>Momenza only reads the camera while Momenza Cam is open. In Solo Mode, frames are processed in this browser and are never uploaded.</p>
       </div>
       <div className="permission-layout">
         <BrowserPanel title="momenza-cam.permission" badge={demoMode ? "DEMO ON" : "PRIVATE"}>

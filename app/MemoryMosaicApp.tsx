@@ -16,6 +16,7 @@ import { LandingStage } from "./stages/LandingStage";
 import { PermissionStage } from "./stages/PermissionStage";
 import { PuzzleStage } from "./stages/PuzzleStage";
 import { SetupStage } from "./stages/SetupStage";
+import { TogetherStage } from "./stages/TogetherStage";
 import type { EditorSnapshot } from "./lib/editorHistory";
 import type { MemoryProject, ProjectSettings, PuzzleResult, Stage } from "./types";
 
@@ -52,7 +53,7 @@ export default function MemoryMosaicApp() {
 
   useEffect(() => {
     document.documentElement.dataset.momenzaReady = "true";
-    if ("serviceWorker" in navigator) {
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
     const updateConnection = () => setOffline(!navigator.onLine);
@@ -163,12 +164,12 @@ export default function MemoryMosaicApp() {
   };
 
   return (
-    <div className={`site-root ${settings.highContrast ? "high-contrast" : ""}`}>
+    <div className={`site-root ${stage !== "landing" ? "site-root--journey" : ""} ${settings.highContrast ? "high-contrast" : ""}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       {offline ? <div className="offline-banner" role="status">Offline mode: the local demo and saved projects still work.</div> : null}
       {stage !== "landing" ? <AppTopbar stage={stage} highContrast={settings.highContrast} onToggleContrast={() => setSettings((value) => ({ ...value, highContrast: !value.highContrast }))} onHome={home} onArchive={() => { stopCamera(); goTo("archive"); }} /> : null}
       <div id="main-content">
-        {stage === "landing" ? <LandingStage onStart={() => begin(false)} onDemo={() => begin(true)} onArchive={() => goTo("archive")} /> : null}
+        {stage === "landing" ? <LandingStage onStart={() => begin(false)} onTogether={() => goTo("together")} onDemo={() => begin(true)} onArchive={() => goTo("archive")} /> : null}
         {stage === "permission" ? <PermissionStage demoMode={demoMode} status={cameraStatus} onRequestCamera={() => void requestCamera()} onDemo={continueDemo} /> : null}
         {stage === "calibration" ? <CalibrationStage demoMode={demoMode} stream={stream} completed={calibrationCompleted} onConfirm={() => setCalibrationCompleted((value) => Math.min(3, value + 1))} onFinish={() => goTo("setup")} /> : null}
         {stage === "setup" ? <SetupStage settings={settings} onChange={setSettings} onContinue={() => goTo("camera")} /> : null}
@@ -178,6 +179,7 @@ export default function MemoryMosaicApp() {
         {stage === "editor" ? <EditorStage photos={photos} layout={settings.layout} filter={settings.filter} onFilterChange={(filter) => setSettings((value) => ({ ...value, filter }))} initialSnapshot={editorSnapshot} onFinish={(snapshot) => void finishEditor(snapshot)} /> : null}
         {stage === "export" && project ? <ExportStage project={project} cameraPermission={cameraStatus} cameraRunning={Boolean(stream?.active)} onArchive={() => goTo("archive")} onEdit={() => goTo("editor")} /> : null}
         {stage === "archive" ? <ArchiveStage onNew={() => begin(true)} onOpen={openProject} /> : null}
+        {stage === "together" ? <TogetherStage onExit={home} /> : null}
       </div>
     </div>
   );

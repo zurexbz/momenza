@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { HighlightedHeading } from "../components/HighlightedHeading";
 import { NeoButton } from "../components/NeoButton";
 import { attachMediaStream } from "../lib/cameraStream";
-import { startHandTracking, type HandLandmark } from "../lib/gesture";
+import { startHandTracking, type GestureFeedback, type HandLandmark } from "../lib/gesture";
 
 const CHECKS = [
   { id: "pinch", icon: "👌", title: "Pinch", copy: "Bring your thumb and index finger together." },
@@ -41,8 +41,16 @@ export function CalibrationStage({ demoMode, stream, completed, onConfirm, onFin
   const [previewError, setPreviewError] = useState("");
   const [retry, setRetry] = useState(0);
   const [trackingReady, setTrackingReady] = useState(demoMode);
+  const [feedback, setFeedback] = useState<GestureFeedback>({
+    gesture: "none",
+    confidence: 0,
+    readiness: demoMode ? 0.88 : 0,
+    handDetected: demoMode,
+    guidance: demoMode ? "Great tracking" : "No hand detected",
+  });
   const current = CHECKS[Math.min(completed, CHECKS.length - 1)];
-  const confidence = completed >= 3 ? 94 : 58 + completed * 12;
+  const readiness = feedback.readiness;
+  const readinessPercent = Math.round(readiness * 100);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -59,7 +67,9 @@ export function CalibrationStage({ demoMode, stream, completed, onConfirm, onFin
     let cancelled = false;
     const start = async () => {
       try {
-        stopTracking = await startHandTracking(video, () => undefined, (landmarks) => {
+        stopTracking = await startHandTracking(video, (nextFeedback) => {
+          if (!cancelled) setFeedback(nextFeedback);
+        }, (landmarks) => {
           if (cancelled) return;
           overlay.width = video.videoWidth || 1280;
           overlay.height = video.videoHeight || 720;
@@ -83,7 +93,7 @@ export function CalibrationStage({ demoMode, stream, completed, onConfirm, onFin
       </div>
       <div className="calibration-grid">
         <section className="calibration-camera neo-card">
-          <header><span className="live-dot" /> {demoMode ? "SIMULATED TRACKING" : trackingReady ? "HAND TRACKING" : "LIVE CAMERA"}<b>{confidence}% CONFIDENCE</b></header>
+          <header><span className="live-dot" /> {demoMode ? "SIMULATED TRACKING" : trackingReady ? "HAND TRACKING" : "LIVE CAMERA"}<b>{readinessPercent}% HAND READINESS</b></header>
           <div className="hand-stage">
             {demoMode ? <div className="calibration-demo-art" aria-label="Simulated camera preview"><span>{current.icon}</span></div> : <video ref={videoRef} playsInline muted aria-label={`Live mirrored camera preview for ${current.title} calibration`} />}
             {!demoMode ? <canvas ref={overlayRef} className="landmark-overlay" aria-hidden="true" /> : null}
@@ -91,8 +101,8 @@ export function CalibrationStage({ demoMode, stream, completed, onConfirm, onFin
             <div className="tracking-label">{completed >= 3 ? "VIBE CHECK COMPLETE" : `${current.title.toUpperCase()} — TRY NOW`}</div>
           </div>
           {previewError ? <div className="calibration-retry" role="alert"><span>{previewError}</span><NeoButton tone="yellow" compact onClick={() => setRetry((value) => value + 1)}>Retry preview</NeoButton></div> : null}
-          <div className="confidence-meter" aria-label={`Tracking confidence ${confidence} percent`}><span style={{ width: `${confidence}%` }} /></div>
-          <p aria-live="polite">{completed >= 3 ? "All checks passed. Your alternatives remain available." : current.copy}</p>
+          <div className="confidence-meter" aria-label={`Hand readiness ${readinessPercent} percent`}><span style={{ width: `${readinessPercent}%` }} /></div>
+          <p className="tracking-guidance" aria-live="polite">{completed >= 3 ? "All checks passed. Your alternatives remain available." : demoMode ? current.copy : feedback.guidance}</p>
         </section>
         <aside className="calibration-checklist">
           {CHECKS.map((check, index) => <div className={`calibration-item ${index < completed ? "is-complete" : index === completed ? "is-active" : ""}`} key={check.id}><span>{index < completed ? "✓" : index + 1}</span><div><b>{check.title}</b><small>{check.copy}</small></div><i>{index < completed ? "READY" : index === completed ? "TRY NOW" : "WAITING"}</i></div>)}

@@ -6,8 +6,11 @@ describe("Momenza branding", () => {
     const layout = readFileSync("app/layout.tsx", "utf8");
     const landing = readFileSync("app/stages/LandingStage.tsx", "utf8");
     expect(layout).toContain('applicationName: "Momenza"');
-    expect(layout).toContain("Snap it. Play it. Keep it.");
-    expect(landing).toContain("Start the Moment");
+    expect(layout).toContain("SNAP IT. PLAY IT. KEEP IT.");
+    expect(landing).toContain("Start Solo Mode");
+    expect(landing).toContain("Momenza Together");
     expect(landing).toContain("PLAY IT.");
+    expect(landing).toContain("SNAP IT. PLAY IT. KEEP IT.");
+    expect(landing).not.toContain("JEPRET");
   });
 });
