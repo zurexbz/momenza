@@ -1,0 +1,79 @@
+import type { MemoryProject } from "../types";
+
+const DATABASE_NAME = "memory-mosaic";
+const DATABASE_VERSION = 1;
+const PROJECT_STORE = "projects";
+const SETTINGS_STORE = "settings";
+
+function openDatabase(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(PROJECT_STORE)) {
+        database.createObjectStore(PROJECT_STORE, { keyPath: "id" });
+      }
+      if (!database.objectStoreNames.contains(SETTINGS_STORE)) {
+        database.createObjectStore(SETTINGS_STORE);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("Local archive could not be opened."));
+  });
+}
+
+function requestResult<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("Local archive request failed."));
+  });
+}
+
+export function serializeProject(project: MemoryProject): string {
+  return JSON.stringify(project);
+}
+
+export function deserializeProject(value: string): MemoryProject {
+  const parsed = JSON.parse(value) as MemoryProject;
+  if (!parsed.id || !parsed.createdAt || !Array.isArray(parsed.photos)) {
+    throw new Error("This Memory Mosaic project is incomplete or damaged.");
+  }
+  return parsed;
+}
+
+export async function saveProject(project: MemoryProject): Promise<void> {
+  const database = await openDatabase();
+  const transaction = database.transaction(PROJECT_STORE, "readwrite");
+  transaction.objectStore(PROJECT_STORE).put(project);
+  await new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? new Error("Project could not be saved."));
+    transaction.onabort = () => reject(transaction.error ?? new Error("Saving was interrupted."));
+  });
+  database.close();
+}
+
+export async function listProjects(): Promise<MemoryProject[]> {
+  const database = await openDatabase();
+  const projects = await requestResult(database.transaction(PROJECT_STORE).objectStore(PROJECT_STORE).getAll());
+  database.close();
+  return projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  const database = await openDatabase();
+  await requestResult(database.transaction(PROJECT_STORE, "readwrite").objectStore(PROJECT_STORE).delete(id));
+  database.close();
+}
+
+export async function eraseAllLocalData(): Promise<void> {
+  const database = await openDatabase();
+  const transaction = database.transaction([PROJECT_STORE, SETTINGS_STORE], "readwrite");
+  transaction.objectStore(PROJECT_STORE).clear();
+  transaction.objectStore(SETTINGS_STORE).clear();
+  await new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? new Error("Local data could not be erased."));
+  });
+  database.close();
+}

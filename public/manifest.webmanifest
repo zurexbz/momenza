@@ -1,0 +1,12 @@
+{
+  "name": "Memory Mosaic",
+  "short_name": "Mosaic",
+  "description": "A private, playful browser photo booth and puzzle studio.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffdf5",
+  "theme_color": "#ffd84d",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
